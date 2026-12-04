@@ -1,3 +1,8 @@
+# GitHub Actions CI/CD workflow for HouseRenting:
+# 1. Validates docker-compose.yml and builds the NestJS backend and Next.js frontend images.
+# 2. Starts MongoDB and the NestJS backend, injecting secrets/environment variables and verifying /api/health on port 3001.
+# 3. Starts the Next.js frontend, verifies port 3000 responds, collects logs on failure, and cleans up containers and volumes.
+
 name: CI/CD - HouseRenting
 
 on:
@@ -44,8 +49,8 @@ jobs:
       - name: Verify Backend responds
         run: |
           for i in $(seq 1 30); do
-            if curl -fsS http://localhost:3001/health > /dev/null 2>&1 || curl -fsS http://localhost:3001 > /dev/null 2>&1; then
-              echo "Backend is reachable on :3001"
+            if curl -fsS http://localhost:3001/api/health > /dev/null 2>&1; then
+              echo "Backend healthcheck passed on :3001/api/health"
               exit 0
             fi
             sleep 2
