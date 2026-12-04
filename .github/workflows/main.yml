@@ -1,0 +1,74 @@
+name: CI/CD - HouseRenting
+
+on:
+  push:
+    branches: ["main", "develop"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+env:
+  NODE_ENV: production
+  PORT: "3001"
+  MONGODB_URI: mongodb://mongodb:27017/nexthouserent
+  DATABASE_URL: mongodb://mongodb:27017/nexthouserent
+  CLIENT_URL: http://localhost:3000
+  FRONTEND_URL: http://localhost:3000
+  NEXT_PUBLIC_API_URL: http://localhost:3001
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: actions/setup-buildx-action@v3
+
+      - name: Validate docker-compose configuration
+        run: docker compose config
+
+      - name: Build backend and frontend images
+        run: docker compose build --parallel backend frontend
+
+      - name: Start MongoDB and Backend
+        run: docker compose up -d --wait mongodb backend
+
+      - name: Verify Backend responds
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:3001/health > /dev/null 2>&1 || curl -fsS http://localhost:3001 > /dev/null 2>&1; then
+              echo "Backend is reachable on :3001"
+              exit 0
+            fi
+            sleep 2
+          done
+          docker compose logs backend
+          exit 1
+
+      - name: Start Frontend
+        run: docker compose up -d --wait frontend
+
+      - name: Verify Frontend responds
+        run: |
+          for i in $(seq 1 20); do
+            if curl -fsS http://localhost:3000 > /dev/null 2>&1; then
+              echo "Frontend is reachable on :3000"
+              exit 0
+            fi
+            sleep 2
+          done
+          docker compose logs frontend
+          exit 1
+
+      - name: Collect logs on failure
+        if: failure()
+        run: |
+          docker compose ps -a
+          docker compose logs --tail=100 mongodb backend frontend
+
+      - name: Tear down containers and volumes
+        if: always()
+        run: docker compose down -v --remove-orphans
