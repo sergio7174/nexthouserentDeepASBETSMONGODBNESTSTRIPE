@@ -1,0 +1,30 @@
+"use strict";
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.BookingsModule = void 0;
+// src/bookings/bookings.module.ts
+const common_1 = require("@nestjs/common");
+const mongoose_1 = require("@nestjs/mongoose");
+const booking_details_schema_1 = require("../schemas/booking-details.schema");
+const bookings_controller_1 = require("./bookings.controller");
+const bookings_service_1 = require("./bookings.service");
+let BookingsModule = class BookingsModule {
+};
+exports.BookingsModule = BookingsModule;
+exports.BookingsModule = BookingsModule = __decorate([
+    (0, common_1.Module)({
+        imports: [
+            mongoose_1.MongooseModule.forFeature([
+                { name: booking_details_schema_1.BookingDetails.name, schema: booking_details_schema_1.BookingDetailsSchema },
+            ]),
+        ],
+        controllers: [bookings_controller_1.BookingsController],
+        providers: [bookings_service_1.BookingsService],
+        exports: [bookings_service_1.BookingsService],
+    })
+], BookingsModule);
